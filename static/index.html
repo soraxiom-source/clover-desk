@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloverDesk</title>
+<style>
+:root{--bg:#f4f4f6;--panel:#fff;--line:#dcdce2;--text:#1c1c22;--sub:#6b6b76;--accent:#c8102e;--accent2:#e8eaf6;--ok:#1a7f37;--warn:#b35900;--sel:#fde7ea}
+@media (prefers-color-scheme:dark){:root{--bg:#18181c;--panel:#222228;--line:#34343c;--text:#ececf0;--sub:#9a9aa6;--accent:#ff4d5e;--accent2:#2c2f45;--ok:#4cc26a;--warn:#f0a040;--sel:#3a2328}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.02em}
+header h1 span{color:var(--accent)}
+.pill{padding:3px 10px;border-radius:999px;font-size:12px;background:var(--accent2)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{border:0;background:none;padding:6px 12px;border-radius:6px;color:var(--sub);font-weight:600;cursor:pointer}
+nav button.on{background:var(--accent2);color:var(--text)}
+main{padding:16px;max-width:1200px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+button.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.btn.danger{color:var(--accent)}
+button.btn:disabled{opacity:.5;cursor:default}
+.games{display:grid;grid-template-columns:minmax(260px,1fr) 1.2fr;gap:12px;min-height:60vh}
+@media (max-width:760px){.games{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel h3{margin:0;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.list{max-height:65vh;overflow:auto}
+.folder{padding:6px 12px;font-size:12px;color:var(--sub);background:var(--bg);position:sticky;top:0;font-weight:600}
+.item{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:var(--accent2)}.item.sel{background:var(--sel)}
+.item .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--accent2);min-width:34px;text-align:center}
+.sys.FC{background:#c8102e22;color:var(--accent)}.sys.SFC{background:#6a4bc422;color:#7b5be0}.sys.GB{background:#55803322;color:#6a9c3a}.sys.GBA{background:#2f6fd022;color:#4b84e0}
+.detail{padding:14px}
+.detail img{width:204px;max-width:100%;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;flex:1;min-width:220px}
+.form label{color:var(--sub);font-size:12px}
+input,select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.drop{margin-top:12px;border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--sub)}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.foot{display:flex;gap:12px;align-items:center;margin-top:10px;color:var(--sub);font-size:12px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card .k{font-size:12px;color:var(--sub)}.card .v{font-size:16px;font-weight:600;margin-top:2px;word-break:break-all}
+.card .s{font-size:12px;color:var(--sub);margin-top:4px}
+.bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:6px}.bar>i{display:block;height:100%;background:var(--accent)}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.steps ol{margin:6px 0;padding-left:20px}
+.msg{margin:10px 0;padding:8px 12px;border-radius:8px;background:var(--accent2)}
+.msg.err{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent2)}
+.muted{color:var(--sub)}
+h2{font-size:15px;margin:18px 0 8px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.check input{width:auto;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Clover<span>Desk</span></h1>
+  <span id="conn" class="pill">確認中…</span>
+  <span id="usbpill" class="pill">USBメモリ: —</span>
+  <nav>
+    <button data-tab="games" class="on">ゲーム</button>
+    <button data-tab="console">本体</button>
+    <button data-tab="backup">バックアップ</button>
+  </nav>
+</header>
+<main>
+  <div id="msg"></div>
+
+  <section class="tab on" id="tab-games">
+    <div id="nostick" class="steps" hidden>
+      <b>hakchiのUSBメモリが見つかりません。</b>
+      <ol><li>ファミコンミニに付けているUSBメモリをMacに差してください</li><li>この画面は自動で更新されます</li></ol>
+    </div>
+    <div id="gamesui" hidden>
+      <div class="games">
+        <div class="panel">
+          <h3>ゲーム一覧 <span id="count" class="muted"></span>
+            <input id="filter" placeholder="絞り込み" style="margin-left:auto;width:120px;padding:3px 8px"></h3>
+          <div class="list" id="list"></div>
+        </div>
+        <div class="panel"><div class="detail" id="detail"><p class="muted">左の一覧からゲームを選んでください。</p></div></div>
+      </div>
+      <div class="drop" id="drop">ROMファイルをここにドロップして追加（.nes .sfc .smc .gb .gbc .gba、.7z圧縮も可）<br>
+        <button class="btn" id="pick" style="margin-top:8px">ファイルを選ぶ</button><input type="file" id="file" multiple hidden></div>
+      <div class="foot"><span id="disk"></span><button class="btn" id="eject">USBメモリを取り出す</button>
+        <span>追加・編集はUSBメモリに直接書き込みます。削除したゲームはMacの ~/CloverDesk-backup/removed_from_usb に退避されます。</span></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-console">
+    <div id="c-none" class="steps" hidden>
+      <b>本体が見つかりません。FELモードでつないでください。</b>
+      <ol>
+        <li>OTGアダプタとUSBメモリを外し、データ通信できるケーブルで本体とMacをつなぐ</li>
+        <li>電源をOFFにする</li>
+        <li>RESETボタンを押したまま電源をONにして、5秒ほどで離す（テレビは真っ暗のままで正常）</li>
+      </ol>
+    </div>
+    <div id="c-fel" class="steps" hidden>
+      <b>FELモードの本体を見つけました。</b>
+      <p>hakchiをRAMだけで一時起動して中を読みます。内蔵メモリには書き込みません（約40秒）。</p>
+      <button class="btn primary" id="memboot">RAMで起動して接続</button> <span id="mbmsg" class="muted"></span>
+    </div>
+    <div id="c-shell" hidden>
+      <div class="actions" style="margin:0 0 12px"><button class="btn" id="refresh">情報を更新</button>
+        <button class="btn" id="reboot">通常起動に戻す</button></div>
+      <div class="cards" id="cards"></div>
+      <h2>本体内のゲーム</h2>
+      <div class="panel"><div class="list" id="ilist" style="max-height:40vh"></div></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-backup">
+    <div class="steps">
+      <b>本体の中身を読み取りだけでMacに保存します。</b>
+      <p class="muted">本体を「本体」タブでRAM起動してから使えます。保存先: ~/CloverDesk-backup/日時（環境変数 CLOVERDESK_BACKUP で変更可）</p>
+      <label class="check"><input type="checkbox" value="kernel" checked><span><b>カーネル</b>（数MB・数秒）<br><span class="muted">今入っているカーネル。純正かどうかも判定します</span></span></label>
+      <label class="check"><input type="checkbox" value="saves" checked><span><b>セーブデータ</b>（1〜数MB）<br><span class="muted">全ゲームのセーブと設定をtarで保存</span></span></label>
+      <label class="check"><input type="checkbox" value="nandc"><span><b>保存領域まるごと</b>（約400MB・数分）<br><span class="muted">ゲーム・改造パック・セーブを含む領域のイメージ。万一のときの復旧用</span></span></label>
+      <div class="actions"><button class="btn primary" id="dobackup">バックアップ開始</button><button class="btn" id="openbk">保存先を開く</button></div>
+      <div id="bkstate"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let state={mode:null,stick:null,usb:null,sel:null,info:null};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opt={}){const r=await fetch(path,opt);const j=await r.json().catch(()=>({error:'応答を読めません'}));if(!r.ok)throw new Error(j.error||r.status);return j}
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+function flash(t,err){$('#msg').innerHTML=t?`<div class="msg ${err?'err':''}">${esc(t)}</div>`:'';if(t&&!err)setTimeout(()=>{if($('#msg').textContent===t)flash('')},5000)}
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' GB':n>1024?(n/1024).toFixed(0)+' MB':n+' KB';
+const by=n=>kb(Math.round(n/1024));
+
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));if(b.dataset.tab==='console'&&state.mode==='shell'&&!state.info)loadInfo()});
+
+async function poll(){
+  try{
+    const s=await api('/api/status');
+    const modeTxt={none:'本体: 未接続',fel:'本体: FELモード',shell:'本体: 接続中（RAM起動）'}[s.mode];
+    $('#conn').textContent=modeTxt;$('#conn').className='pill '+(s.mode==='shell'?'ok':s.mode==='fel'?'warn':'');
+    if(s.mode!==state.mode){state.mode=s.mode;state.info=null;renderConsole()}
+    const st=s.sticks[0]||null;
+    $('#usbpill').textContent=st?`USBメモリ: ${st.name}${st.writable?'':'（読み取り専用）'}`:'USBメモリ: なし';
+    $('#usbpill').className='pill '+(st?'ok':'');
+    if((st&&st.games_dir)!==(state.stick&&state.stick.games_dir)){state.stick=st;state.sel=null;loadUsb()}
+  }catch(e){$('#conn').textContent='サーバーに接続できません'}
+}
+
+async function loadUsb(){
+  $('#nostick').hidden=!!state.stick;$('#gamesui').hidden=!state.stick;
+  if(!state.stick)return;
+  state.usb=await api('/api/usb?dir='+encodeURIComponent(state.stick.games_dir));
+  renderList();renderDetail();
+  const d=state.usb.disk;$('#disk').textContent=`空き ${by(d.free)} / ${by(d.total)}`;
+}
+function renderList(){
+  const f=$('#filter').value.trim().toLowerCase(),u=state.usb;let html='',n=0;
+  for(const [fid,fname] of Object.entries(u.folders).sort()){
+    const gs=u.games.filter(g=>g.folder===fid&&(!f||g.name.toLowerCase().includes(f)));
+    if(!gs.length)continue;
+    html+=`<div class="folder">${esc(fname)}（${gs.length}）</div>`;
+    for(const g of gs){n++;html+=`<div class="item ${state.sel===g.code?'sel':''}" data-code="${g.code}"><span class="sys ${g.system}">${g.system}</span><span class="n">${esc(g.name)}</span>${g.builtin?'<span class="muted" style="font-size:11px">内蔵</span>':''}</div>`}
+  }
+  $('#list').innerHTML=html||'<p class="muted" style="padding:12px">ありません</p>';$('#count').textContent=n+'本';
+  $$('#list .item').forEach(e=>e.onclick=()=>{state.sel=e.dataset.code;renderList();renderDetail()});
+}
+function renderDetail(){
+  const g=state.usb&&state.usb.games.find(x=>x.code===state.sel);
+  if(!g){$('#detail').innerHTML='<p class="muted">左の一覧からゲームを選んでください。</p>';return}
+  const dir=encodeURIComponent(state.stick.games_dir);
+  const folders=Object.entries(state.usb.folders).sort().map(([k,v])=>`<option value="${k}" ${k===g.folder?'selected':''}>${esc(v)}</option>`).join('');
+  $('#detail').innerHTML=`<div class="row">
+    <div><img src="/api/usb/image?dir=${dir}&code=${g.code}&t=${Date.now()}" alt=""><div class="actions" style="margin-top:6px"><button class="btn" id="setimg">画像を変更</button><input type="file" id="imgfile" accept="image/*" hidden></div></div>
+    <div class="form">
+      <label>タイトル</label><input id="f-name" value="${esc(g.name)}">
+      <label>人数</label><select id="f-players"><option value="1">1人</option><option value="2" ${g.players==='2'?'selected':''}>2人</option></select>
+      <label>発売日</label><input id="f-release" value="${esc(g.release)}" placeholder="YYYY-MM-DD">
+      <label>メーカー</label><input id="f-pub" value="${esc(g.publisher)}">
+      <label>フォルダ</label><select id="f-folder">${folders}</select>
+      <label>機種</label><span><span class="sys ${g.system}">${g.system}</span> <span class="muted">${esc(g.exec)}</span></span>
+      <label>ファイル</label><span class="muted">${esc(g.rom||'')}（${by(g.rom_size)}）</span>
+      <label>コード</label><span class="muted">${g.code}</span>
+    </div></div>
+    <div class="actions"><button class="btn primary" id="save">保存</button>${g.builtin?'':'<button class="btn danger" id="del">削除（Macへ退避）</button>'}</div>`;
+  $('#save').onclick=async()=>{try{
+      await post('/api/usb/edit',{dir:state.stick.games_dir,code:g.code,fields:{name:$('#f-name').value,players:$('#f-players').value,release:$('#f-release').value,publisher:$('#f-pub').value}});
+      if($('#f-folder').value!==g.folder)await post('/api/usb/move',{dir:state.stick.games_dir,code:g.code,folder:$('#f-folder').value});
+      flash('保存しました');loadUsb()}catch(e){flash(e.message,1)}};
+  const del=$('#del');if(del)del.onclick=async()=>{if(!confirm(`「${g.name}」をUSBメモリから削除します。ファイルはMacに退避します。よろしいですか？`))return;
+      try{const r=await post('/api/usb/remove',{dir:state.stick.games_dir,code:g.code});state.sel=null;flash('削除しました（退避先: '+r.saved_to+'）');loadUsb()}catch(e){flash(e.message,1)}};
+  $('#setimg').onclick=()=>$('#imgfile').click();
+  $('#imgfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+      try{await api(`/api/usb/setimage?dir=${dir}&code=${g.code}&filename=${encodeURIComponent(f.name)}`,{method:'POST',body:f});flash('画像を変更しました');renderDetail()}catch(err){flash(err.message,1)}};
+}
+async function addFiles(files){
+  for(const f of files){
+    try{flash(`追加中: ${f.name}`);
+      const r=await api(`/api/usb/add?dir=${encodeURIComponent(state.stick.games_dir)}&filename=${encodeURIComponent(f.name)}`,{method:'POST',body:f});
+      state.sel=r.code;flash(`追加しました: ${f.name}`)}catch(e){flash(`${f.name}: ${e.message}`,1)}
+  }
+  loadUsb();
+}
+const drop=$('#drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])};
+$('#pick').onclick=()=>$('#file').click();$('#file').onchange=e=>addFiles([...e.target.files]);
+$('#filter').oninput=renderList;
+$('#eject').onclick=async()=>{try{await post('/api/usb/eject',{dir:state.stick.games_dir});flash('取り出しました。抜いて大丈夫です');poll()}catch(e){flash(e.message,1)}};
+
+function renderConsole(){
+  $('#c-none').hidden=state.mode!=='none';$('#c-fel').hidden=state.mode!=='fel';$('#c-shell').hidden=state.mode!=='shell';
+  if(state.mode==='shell'&&$('#tab-console').classList.contains('on'))loadInfo();
+}
+async function waitJob(id,onTick){for(;;){const j=await api('/api/jobs/'+id);onTick&&onTick(j);if(j.state!=='running')return j;await new Promise(r=>setTimeout(r,1000))}}
+$('#memboot').onclick=async()=>{const b=$('#memboot');b.disabled=true;
+  try{const j=await post('/api/memboot');const r=await waitJob(j.id,j=>$('#mbmsg').textContent=j.message);
+    if(r.state==='error')flash(r.message,1);else{flash('接続しました');await poll()}}catch(e){flash(e.message,1)}b.disabled=false};
+async function loadInfo(refresh){
+  $('#cards').innerHTML='<p class="muted">本体の情報を読み込み中…（初回は10秒ほど）</p>';
+  try{
+    const i=await api('/api/console/info'+(refresh?'?refresh=1':''));state.info=i;const k=i.kernel||{};const st=i.storage;
+    const pct=st.total_kb?Math.round(st.used_kb/st.total_kb*100):0;
+    $('#cards').innerHTML=`
+      <div class="card"><div class="k">本体</div><div class="v">${i.board==='dp-hvc'?'ファミコンミニ':esc(i.board)}</div><div class="s">ファームウェア ${esc(i.firmware)} / ${esc(i.region)}</div></div>
+      <div class="card"><div class="k">カーネル</div><div class="v">${k.stock?'純正 '+esc(k.stock):esc(k.linux||'不明')}</div><div class="s">${k.hakchi?'hakchi入り':'hakchiなし'}${k.hakchi_version?' / hakchi '+esc(k.hakchi_version):''}</div><div class="s">MD5 ${esc((k.md5||'').slice(0,12))}…</div></div>
+      <div class="card"><div class="k">保存領域</div><div class="v">空き ${kb(st.free_kb)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="s">${kb(st.used_kb)} / ${kb(st.total_kb)} 使用</div></div>
+      <div class="card"><div class="k">セーブデータ</div><div class="v">${i.saves}本分</div><div class="s">${kb(i.save_kb)}</div></div>
+      <div class="card"><div class="k">純正カーネルの予備</div><div class="v">${i.kernel_backup_on_console?'本体内にあり':'本体内になし'}</div><div class="s">${k.stock?'今のカーネルが純正です':'Macに kernel_famicom.img があれば復元に使えます'}</div></div>
+      <div class="card"><div class="k">USB</div><div class="v">${i.usb_host==='y'?'ホストモード':'デバイスモード'}</div><div class="s">${i.usb_host==='y'?'USBメモリを読む設定。PCにつないでも見えません':''}</div></div>
+      <div class="card" style="grid-column:1/-1"><div class="k">エミュ（RetroArch ${esc(i.retroarch||'?')}）</div><div class="chips">${i.cores.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
+        <div class="k" style="margin-top:10px">改造パック</div><div class="chips">${i.hmods.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div>`;
+    const g=await api('/api/console/games');
+    $('#ilist').innerHTML=g.games.map(x=>`<div class="item"><span class="sys ${{'/bin/snes':'SFC','/bin/gb':'GB','/bin/gba':'GBA','/bin/chmenu':''}[x.exec]??'FC'}">${{'/bin/snes':'SFC','/bin/gb':'GB','/bin/gba':'GBA','/bin/chmenu':'DIR'}[x.exec]??'FC'}</span><span class="n">${esc(x.name)}</span><span class="muted" style="font-size:11px">${x.code}</span></div>`).join('')||'<p class="muted" style="padding:12px">ありません</p>';
+  }catch(e){$('#cards').innerHTML='';flash(e.message,1)}
+}
+$('#refresh').onclick=()=>loadInfo(true);
+$('#reboot').onclick=async()=>{if(!confirm('本体を再起動して、いつもの状態で起動します。よろしいですか？'))return;try{await post('/api/console/reboot');flash('再起動しました')}catch(e){flash(e.message,1)}};
+$('#dobackup').onclick=async()=>{const kinds=$$('#tab-backup input:checked').map(x=>x.value);if(!kinds.length)return;
+  if(state.mode!=='shell'){flash('先に「本体」タブでRAM起動してください',1);return}
+  const b=$('#dobackup');b.disabled=true;
+  try{const j=await post('/api/backup',{kinds});const r=await waitJob(j.id,j=>{const p=j.total?` ${Math.floor(j.done/j.total*100)}%`:j.done?` ${by(j.done)}`:'';$('#bkstate').innerHTML=`<div class="msg">${esc(j.message)}${p}</div>`});
+    if(r.state==='error')$('#bkstate').innerHTML=`<div class="msg err">${esc(r.message)}</div>`;
+    else{const k=r.result.kernel;$('#bkstate').innerHTML=`<div class="msg">保存しました: ${esc(r.result.dir)}<br>${r.result.files.map(esc).join('、')}${k?`<br>カーネル: ${k.stock?'純正 '+esc(k.stock):'改造版 '+esc(k.linux||'')}`:''}</div>`}
+  }catch(e){flash(e.message,1)}b.disabled=false};
+$('#openbk').onclick=()=>post('/api/open-backups');
+poll();setInterval(poll,3000);
+</script>
+</body>
+</html>
